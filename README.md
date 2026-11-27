@@ -1,1 +1,3 @@
-# spring-boot-startup-notes
+# Spring Boot 启动流程源码笔记
+
+以 Spring Boot 启动流程以及容器生命周期为主线，记录源码阅读笔记、调用链、时序图与流程图

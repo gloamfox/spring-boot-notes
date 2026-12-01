@@ -1,4 +1,4 @@
-# Spring Boot 4.1.2 启动流程
+# Spring Boot 4.2.0 启动流程
 
 
 ## `SpringApplication` 构造阶段

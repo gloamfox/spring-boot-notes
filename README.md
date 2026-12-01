@@ -16,3 +16,46 @@ AI 让获取源码信息的成本接近于零，阅读源码不再是为了记�
 写到这里我仍然无法判断源码阅读这件事是否会给我带来实际的收益，但是我还是决定要去做。
 
 **I just want to do it.**
+
+
+## 目录结构
+
+```text
+spring-boot-notes/
+├── README.md
+├── docs/
+│   ├── 00-overview/               # 全局视角
+│   │
+│   ├── 10-spring-boot/            # 宿主：核心启动流程
+│   │   ├── 11-construct/
+│   │   ├── 12-run-entry/
+│   │   ├── 13-environment/
+│   │   ├── 14-context-creation/
+│   │   ├── 15-context-refresh/
+│   │   └── 16-after-refresh/
+│   │
+│   ├── 20-spring-cloud/           # 云原生组件族
+│   │   ├── 00-overview/           # Cloud 整体在 Boot 上的挂载方式
+│   │   ├── 21-nacos/
+│   │   ├── 22-openfeign/
+│   │   ├── 23-gateway/
+│   │   ├── 24-loadbalancer/
+│   │   └── 25-sentinel/
+│   │
+│   ├── 30-middleware/             # 中间件集成
+│   │   ├── 31-mybatis/
+│   │   ├── 32-redis/
+│   │   └── 33-mq/
+│   │
+│   ├── 40-autoconfigure/          # 自动装配机制（横切但极重要）
+│   │   ├── spi-mechanism.md
+│   │   └── conditional-annotations.md
+│   │
+│   └── 90-cross-cutting/          # 横切主题
+│       ├── 91-events/
+│       ├── 92-version-diff/
+│       └── 93-debugging/
+│
+├── assets/
+└── templates/
+```

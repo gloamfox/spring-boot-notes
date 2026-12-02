@@ -111,20 +111,48 @@ load(factoryClass)
 
 因此，如果实现类自身需要依赖 Spring 容器中的其他 Bean，直接使用 `load()` 获取的实例可能不可用。这种情况下，通常应结合 `loadFactoryNames` 拿到类名后，再通过 Spring 的 `ApplicationContext` 或 `BeanFactory` 获取真正的 Bean 实例。
 
-### 3.5 典型应用场景
+---
+
+## 4. 典型应用场景
 
 `load()` 在 Spring 内部，尤其是 Spring Boot 启动早期，扮演着关键角色。它常用于加载那些本身不需要复杂依赖注入的扩展点，例如：
 
-- `ApplicationContextInitializer`
-- `ApplicationListener`
-- `EnvironmentPostProcessor`
-- `BootstrapRegistryInitializer`
+```java
+this.bootstrapRegistryInitializers = new ArrayList<>(
+                getSpringFactoriesInstances(BootstrapRegistryInitializer.class));
+setInitializers((Collection) getSpringFactoriesInstances(ApplicationContextInitializer.class));
+setListeners((Collection) getSpringFactoriesInstances(ApplicationListener.class));
+```
 
-这些组件的设计初衷就是在容器完全就绪之前被调用，因此通过反射直接实例化符合其生命周期定位。
+
+SpringApplication实例化过程中：
+
+`BootstrapRegistryInitializer`:
+SpringBoot Web项目中没有子类
+
+`ApplicationContextInitializer`:
+- SharedMetadataReaderFactoryContextInitializer：统一缓存类元数据、减少 ASM 重复解析，优化启动性能
+- ContextIdApplicationContextInitializer：给 ApplicationContext 设置唯一 ContextId
+- ServerPortInfoApplicationContextInitializer：注册监听器，WebServer 启动后把实际监听端口写入 Environment
+- ConfigurationWarningsApplicationContextInitializer：检查常见错误配置，输出警告日志
+- ProtocolResolverApplicationContextInitializer：加载 SPI 中的 `ProtocolResolver`，注册到上下文 ResourceLoader，注册自定义资源协议解析器
+- ConditionEvaluationReportLoggingListener：打印自动配置条件匹配报告，排查自动配置
+
+
+`ApplicationListener`：
+- EnvironmentPostProcessorApplicationListener：负责触发所有在spring.factories文件中注册的EnvironmentPostProcessor实现类，让它们有机会在Environment准备完成后、应用上下文创建前，对环境（Environment）进行修改或补充
+- Ansi0utputApplicationListener：这个监听器负责控制控制台输出的颜色和样式。
+- LoggingApplicationlistener：负责在应用启动的早期阶段配置和初始化日志系统。它会根据环境中的logging.config等属性来引导日志框架，如果没有自定义配置，则使用默认配置。它还会处理logging.level.*等属性来动态设置日志级别。
+- BackgroundPreinitializingApplicationlistener：这个监听器是一个性能优化器，旨在利用启动时的空闲CPU时间。在后台线程中异步执行一些耗时的初始化任务，如验证器（Validator）和消息转换器（MessageConverters）的初始化，从而缩短应用启动的总耗时。
+- ParentContextCloserApplicationListener：当一个子上下文（Child Context）的父上下文（Parent Context）被关闭时，这个监听器会确保子上下文也随之关闭，实现生命周期联动，防止资源泄漏。
+- ClearCachesApplicationListener：在Spring应用上下文刷新完成后，清理Spring框架内部和类加载器在启动过程中使用的缓存，例如ReflectionUtils的反射缓存。这有助于减少内存占用，尤其是在动态加载大量类的场景下。
+- FileEncodingApplicationListener：这个监听器用于强制执行一个可选的文件编码检查。默认不执行任何操作。但如果设置了spring.mandatory-file-encoding属性（例如UTF-8），它会检查JVM的系统属性file.encoding是否与之一致。如果不一致，它会直接终止应用启动，以防止因编码不一致导致的乱码问题。
+
+
 
 ---
 
-## 4. 总结
+## 5. 总结
 
 - `forDefaultResourceLocation()` 负责定位默认的 `META-INF/spring.factories` 并创建加载器实例。
 - `loadFactoryNames()` 只读取实现类全限定名，不进行实例化。

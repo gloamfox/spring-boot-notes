@@ -29,7 +29,9 @@ SpringApplication.run(MyApplication.class, args);
 - 单元测试
 
 Spring Boot 测试框架的 SpringBootContextLoader 在构建测试上下文时，会将测试专用的配置类（通过 @SpringBootTest(classes = ...) 或 @ContextConfiguration(classes = ...) 指定）添加到 primarySources 中。
+
 源码中可以看到这样的调用：application.addPrimarySources(Arrays.asList(configClasses))。
+
 同时，测试中指定的资源位置（如 XML 文件）则会被添加到 sources 集合：application.getSources().addAll(Arrays.asList(configLocations))。
 
 
